@@ -1,0 +1,103 @@
+/**
+ * Security Rules Specification Verification Tests (Dirty Dozen)
+ * Documents expected PERMISSION_DENIED outcomes for adversarial payloads.
+ */
+
+export const dirtyDozenSecurityCases = [
+  {
+    id: 1,
+    name: 'Unauthenticated project write',
+    collection: 'projects/proj_1',
+    auth: null,
+    payload: { title: 'Unauthorized' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Non-admin authenticated project write',
+    collection: 'projects/proj_2',
+    auth: { uid: 'user_123', email: 'stranger@example.com', email_verified: true },
+    payload: { title: 'Stranger Project' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Shadow field injection on project create',
+    collection: 'projects/proj_3',
+    auth: { uid: 'admin_uid', email: 'yk756416@gmail.com', email_verified: true },
+    payload: { title: 'Valid Title', shadowFlag: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Unverified admin email spoof',
+    collection: 'projects/proj_4',
+    auth: { uid: 'spoof_uid', email: 'yk756416@gmail.com', email_verified: false },
+    payload: { title: 'Spoofed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'ID poisoning with oversized document ID',
+    collection: `projects/${'x'.repeat(200)}`,
+    auth: { uid: 'admin_uid', email: 'yk756416@gmail.com', email_verified: true },
+    payload: { title: 'Oversized ID' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Client-forged createdAt timestamp',
+    collection: 'projects/proj_6',
+    auth: { uid: 'admin_uid', email: 'yk756416@gmail.com', email_verified: true },
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Immutable ownerUid overwrite on update',
+    collection: 'projects/proj_7',
+    auth: { uid: 'admin_uid', email: 'yk756416@gmail.com', email_verified: true },
+    payload: { ownerUid: 'different_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Unbounded techStack array (>10 items)',
+    collection: 'projects/proj_8',
+    auth: { uid: 'admin_uid', email: 'yk756416@gmail.com', email_verified: true },
+    payload: { techStack: Array(15).fill('React') },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Non-admin PII read on inquiries',
+    collection: 'inquiries',
+    auth: { uid: 'user_123', email: 'stranger@example.com', email_verified: true },
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Inquiry senderUid spoofing and pre-marked status',
+    collection: 'inquiries/inq_1',
+    auth: { uid: 'user_123', email: 'visitor@example.com', email_verified: true },
+    payload: { senderUid: 'other_uid', status: 'read' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Self-assigned admin privilege escalation',
+    collection: 'admins/user_123',
+    auth: { uid: 'user_123', email: 'stranger@example.com', email_verified: true },
+    payload: { role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Blanket list query on profile collection',
+    collection: 'profile',
+    auth: null,
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+  },
+];

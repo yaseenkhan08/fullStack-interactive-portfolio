@@ -1,0 +1,221 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'yk756416@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+        'displayName', 'roleTitle', 'headline', 'bio', 'location',
+        'availability', 'githubUrl', 'linkedinUrl', 'resumeUrl',
+        'avatarUrl', 'yearsCoding', 'ownerUid', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'displayName', 'roleTitle', 'headline', 'bio', 'location',
+        'availability', 'githubUrl', 'linkedinUrl', 'resumeUrl',
+        'avatarUrl', 'yearsCoding', 'ownerUid', 'updatedAt'
+      ]) &&
+      data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+      data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 100 &&
+      data.headline is string && data.headline.size() >= 5 && data.headline.size() <= 180 &&
+      data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 1200 &&
+      data.location is string && data.location.size() >= 2 && data.location.size() <= 80 &&
+      data.availability is string && data.availability.size() >= 2 && data.availability.size() <= 80 &&
+      data.githubUrl is string && data.githubUrl.size() <= 240 &&
+      data.linkedinUrl is string && data.linkedinUrl.size() <= 240 &&
+      data.resumeUrl is string && data.resumeUrl.size() <= 240 &&
+      data.avatarUrl is string && data.avatarUrl.size() <= 300 &&
+      data.yearsCoding is number && data.yearsCoding >= 0 && data.yearsCoding <= 60 &&
+      isValidId(data.ownerUid) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title', 'summary', 'architecture', 'category', 'techStack',
+        'liveUrl', 'repoUrl', 'imageUrl', 'year', 'featured',
+        'displayOrder', 'ownerUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'summary', 'architecture', 'category', 'techStack',
+        'liveUrl', 'repoUrl', 'imageUrl', 'year', 'featured',
+        'displayOrder', 'ownerUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+      data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600 &&
+      data.architecture is string && data.architecture.size() >= 10 && data.architecture.size() <= 2000 &&
+      data.category in ['Full-Stack', 'Frontend', 'Backend & API'] &&
+      data.techStack is list && data.techStack.size() >= 1 && data.techStack.size() <= 10 &&
+      data.techStack[0] is string && data.techStack[0].size() >= 1 && data.techStack[0].size() <= 40 &&
+      data.liveUrl is string && data.liveUrl.size() <= 300 &&
+      data.repoUrl is string && data.repoUrl.size() <= 300 &&
+      data.imageUrl is string && data.imageUrl.size() <= 300 &&
+      data.year is string && data.year.size() >= 4 && data.year.size() <= 10 &&
+      data.featured is bool &&
+      data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+      isValidId(data.ownerUid) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll([
+        'name', 'category', 'proficiency', 'yearsLabel',
+        'ownerUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'category', 'proficiency', 'yearsLabel',
+        'ownerUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+      data.category in ['Frontend', 'Backend', 'Database', 'DevOps & Tools'] &&
+      data.proficiency is number && data.proficiency >= 1 && data.proficiency <= 100 &&
+      data.yearsLabel is string && data.yearsLabel.size() >= 1 && data.yearsLabel.size() <= 30 &&
+      isValidId(data.ownerUid) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'senderName', 'senderEmail', 'subject', 'message',
+        'status', 'senderUid', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'senderName', 'senderEmail', 'subject', 'message',
+        'status', 'senderUid', 'createdAt'
+      ]) &&
+      data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+      data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160 &&
+      data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 160 &&
+      data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+      data.status in ['new', 'read', 'archived'] &&
+      isValidId(data.senderUid) &&
+      data.createdAt is timestamp;
+    }
+
+    match /profile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'public';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(profileId) &&
+        profileId == 'public' &&
+        isValidProfile(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(profileId) &&
+        profileId == 'public' &&
+        isValidProfile(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'roleTitle', 'headline', 'bio', 'location',
+          'availability', 'githubUrl', 'linkedinUrl', 'resumeUrl',
+          'avatarUrl', 'yearsCoding', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.ownerUid is string;
+      allow create: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'summary', 'architecture', 'category', 'techStack',
+            'liveUrl', 'repoUrl', 'imageUrl', 'year', 'featured',
+            'displayOrder', 'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if resource.data.ownerUid is string;
+      allow create: if isAdmin() &&
+        isValidId(skillId) &&
+        isValidSkill(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(skillId) &&
+        isValidSkill(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'proficiency', 'yearsLabel', 'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(skillId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin() && resource.data.status in ['new', 'read', 'archived'];
+      allow create: if isVerifiedUser() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin() && resource.data.role == 'admin';
+      allow create, update, delete: if false;
+    }
+  }
+}

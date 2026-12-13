@@ -1,0 +1,6 @@
+{
+  "name": "Personal Portfolio Website",
+  "description": "Full-stack personal portfolio showcasing engineering projects, technical skills, Express API endpoints, and live database persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

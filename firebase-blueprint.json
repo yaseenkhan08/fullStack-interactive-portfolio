@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "PortfolioProfile",
+      "description": "Public non-PII display profile for the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public full name shown in header and hero"
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Primary role or title"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "description": "Hero display headline"
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200,
+          "description": "About summary paragraph"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "City or region label"
+        },
+        "availability": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Current availability status"
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Public GitHub profile URL"
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Public LinkedIn profile URL"
+        },
+        "resumeUrl": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Public resume URL"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Hero or profile image path"
+        },
+        "yearsCoding": {
+          "type": "number",
+          "description": "Years of software development experience"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of portfolio owner"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "displayName",
+        "roleTitle",
+        "headline",
+        "bio",
+        "location",
+        "availability",
+        "githubUrl",
+        "linkedinUrl",
+        "resumeUrl",
+        "avatarUrl",
+        "yearsCoding",
+        "ownerUid",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "PortfolioProject",
+      "description": "Full-stack or frontend/backend project showcase entry.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Project title"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Concise project summary"
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Detailed architecture, problem, and outcome notes"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Full-Stack", "Frontend", "Backend & API"],
+          "description": "Project category"
+        },
+        "techStack": {
+          "type": "array",
+          "description": "List of technologies used (max 10)"
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Deployed application URL"
+        },
+        "repoUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Source repository URL"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Cover image path or URL"
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 10,
+          "description": "Completion year"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether highlighted in primary bento slot"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Sort priority integer"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of owner"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "architecture",
+        "category",
+        "techStack",
+        "liveUrl",
+        "repoUrl",
+        "imageUrl",
+        "year",
+        "featured",
+        "displayOrder",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Skill": {
+      "title": "PortfolioSkill",
+      "description": "Technical skill with category and proficiency.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Frontend", "Backend", "Database", "DevOps & Tools"]
+        },
+        "proficiency": {
+          "type": "number"
+        },
+        "yearsLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "proficiency",
+        "yearsLabel",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "ContactInquiry",
+      "description": "Private contact inquiry submitted by a visitor.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "senderEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "archived"]
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderName",
+        "senderEmail",
+        "subject",
+        "message",
+        "status",
+        "senderUid",
+        "createdAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "RBAC admin marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public portfolio profile document (non-PII display data)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Public portfolio projects managed by the owner."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Public technical skills managed by the owner."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Private contact messages readable only by the portfolio admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "RBAC admin role lookup documents."
+    }
+  }
+}
